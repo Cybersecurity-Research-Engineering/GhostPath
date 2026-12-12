@@ -69,6 +69,9 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--target", required=True, help="target node ID")
     analyze.add_argument("--max-hops", type=int, default=6, help="maximum edges per path (1-64)")
     analyze.add_argument("--max-paths", type=int, default=1000, help="hard result limit")
+    analyze.add_argument(
+        "--max-expansions", type=int, default=100000, help="hard edge-expansion limit"
+    )
     analyze.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     return parser
 
@@ -78,7 +81,8 @@ def main() -> int:
     try:
         graph = load_graph(args.input)
         paths = graph.find_paths(
-            args.source, args.target, max_hops=args.max_hops, max_paths=args.max_paths
+            args.source, args.target, max_hops=args.max_hops, max_paths=args.max_paths,
+            max_expansions=args.max_expansions,
         )
     except GraphError as exc:
         print(f"ghostpath: error: {exc}", file=sys.stderr)
