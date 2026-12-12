@@ -1,0 +1,48 @@
+{
+  "nodes": [
+    {
+      "id": "developer",
+      "kind": "human_identity",
+      "label": "Developer account",
+      "evidence": ["synthetic:identity-record"]
+    },
+    {
+      "id": "ci-workflow",
+      "kind": "ci_workflow",
+      "label": "Build workflow",
+      "evidence": ["synthetic:workflow-definition"]
+    },
+    {
+      "id": "cloud-role",
+      "kind": "cloud_role",
+      "label": "Deployment role",
+      "evidence": ["synthetic:role-definition"]
+    },
+    {
+      "id": "sensitive-storage",
+      "kind": "cloud_resource",
+      "label": "Sensitive object storage",
+      "evidence": ["synthetic:storage-resource"]
+    }
+  ],
+  "edges": [
+    {
+      "source": "developer",
+      "target": "ci-workflow",
+      "relationship": "can_modify_workflow",
+      "evidence": ["synthetic:repository-permission"]
+    },
+    {
+      "source": "ci-workflow",
+      "target": "cloud-role",
+      "relationship": "may_assume_role",
+      "evidence": ["synthetic:role-trust-policy"]
+    },
+    {
+      "source": "cloud-role",
+      "target": "sensitive-storage",
+      "relationship": "may_read",
+      "evidence": ["synthetic:storage-policy"]
+    }
+  ]
+}
