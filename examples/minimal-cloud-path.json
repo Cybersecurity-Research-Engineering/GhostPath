@@ -1,0 +1,45 @@
+{
+  "nodes": [
+    {
+      "id": "developer",
+      "kind": "human_identity",
+      "label": "Developer identity",
+      "evidence": ["fixture:developer-identity"]
+    },
+    {
+      "id": "workflow",
+      "kind": "ci_workflow",
+      "label": "Build workflow"
+    },
+    {
+      "id": "cloud-role",
+      "kind": "cloud_role",
+      "label": "Deployment role"
+    },
+    {
+      "id": "storage",
+      "kind": "cloud_resource",
+      "label": "Sensitive storage resource"
+    }
+  ],
+  "edges": [
+    {
+      "source": "developer",
+      "target": "workflow",
+      "relationship": "can_modify_workflow",
+      "evidence": ["fixture:workflow-permission"]
+    },
+    {
+      "source": "workflow",
+      "target": "cloud-role",
+      "relationship": "can_assume_role",
+      "evidence": ["fixture:federated-trust-policy"]
+    },
+    {
+      "source": "cloud-role",
+      "target": "storage",
+      "relationship": "can_read_resource",
+      "evidence": ["fixture:storage-policy"]
+    }
+  ]
+}
