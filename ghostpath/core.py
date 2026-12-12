@@ -96,6 +96,7 @@ class AttackGraph:
         target: str,
         max_hops: int = 6,
         max_paths: int = 1_000,
+        max_expansions: int = 100_000,
     ) -> list[AttackPath]:
         """Return deterministic simple paths, or fail rather than truncate.
 
@@ -103,6 +104,8 @@ class AttackGraph:
         if another path exists beyond the limit, GraphError is raised so a
         caller cannot mistake a partial result for a complete enumeration.
         """
+        _require_text(source, "Source node ID")
+        _require_text(target, "Target node ID")
         if source not in self.nodes:
             raise GraphError(f"Unknown source node: {source}")
         if target not in self.nodes:
@@ -111,6 +114,12 @@ class AttackGraph:
             raise GraphError("max_hops must be an integer between 1 and 64")
         if not isinstance(max_paths, int) or isinstance(max_paths, bool) or max_paths < 1:
             raise GraphError("max_paths must be a positive integer")
+        if (
+            not isinstance(max_expansions, int)
+            or isinstance(max_expansions, bool)
+            or max_expansions < 1
+        ):
+            raise GraphError("max_expansions must be a positive integer")
         if source == target:
             return []
 
@@ -119,12 +128,18 @@ class AttackGraph:
         stack: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = [
             (source, (source,), (), self.nodes[source].evidence)
         ]
+        expansions = 0
         while stack:
             current, path_nodes, relationships, evidence = stack.pop()
             if len(relationships) >= max_hops:
                 continue
             # Reverse push preserves ascending adjacency order during DFS.
             for edge in reversed(self.adjacency[current]):
+                expansions += 1
+                if expansions > max_expansions:
+                    raise GraphError(
+                        f"Expansion limit exceeded ({max_expansions}); narrow the graph or hop limit"
+                    )
                 if edge.target in path_nodes:
                     continue
                 next_nodes = path_nodes + (edge.target,)
