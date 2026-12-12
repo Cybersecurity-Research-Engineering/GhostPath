@@ -102,7 +102,7 @@ class AttackGraph:
                     continue
                 next_nodes = path_nodes + (edge.target,)
                 next_relationships = relationships + (edge.relationship,)
-                next_evidence = evidence + edge.evidence
+                next_evidence = evidence + edge.evidence + self.nodes[edge.target].evidence
                 if edge.target == target:
                     results.append(
                         AttackPath(
