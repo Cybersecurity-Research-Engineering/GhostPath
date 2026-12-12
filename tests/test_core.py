@@ -12,7 +12,7 @@ def sample_graph() -> AttackGraph:
     return AttackGraph(
         nodes=[
             Node("developer", "identity", "Developer", ("identity-record",)),
-            Node("workflow", "workflow", "Workflow"),
+            Node("workflow", "workflow", "Workflow", ("workflow-record",)),
             Node("role", "role", "Cloud role"),
             Node("storage", "resource", "Storage"),
             Node("unrelated", "resource", "Unrelated"),
@@ -34,6 +34,7 @@ def test_finds_expected_path_and_evidence() -> None:
     assert paths[0].evidence == (
         "identity-record",
         "workflow-permission",
+        "workflow-record",
         "trust-policy",
         "resource-policy",
     )
