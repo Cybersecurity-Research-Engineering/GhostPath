@@ -45,6 +45,23 @@ def test_path_limit_fails_instead_of_silently_truncating() -> None:
         graph.find_paths("s", "t", max_paths=1)
 
 
+def test_expansion_limit_fails_explicitly() -> None:
+    graph = AttackGraph(
+        [Node("s", "identity", "Source"), Node("a", "role", "A"),
+         Node("b", "role", "B"), Node("t", "resource", "Target")],
+        [Edge("s", "a", "assume"), Edge("s", "b", "assume"),
+         Edge("a", "t", "read"), Edge("b", "t", "read")],
+    )
+    with pytest.raises(GraphError, match="Expansion limit exceeded"):
+        graph.find_paths("s", "t", max_expansions=1)
+
+
+def test_unhashable_source_is_reported_as_graph_error() -> None:
+    graph = AttackGraph([Node("a", "identity", "A")], [])
+    with pytest.raises(GraphError, match="Source node ID"):
+        graph.find_paths([], "a")
+
+
 def test_path_enumeration_is_deterministic() -> None:
     graph = AttackGraph(
         [Node("s", "identity", "Source"), Node("z", "role", "Z"),
