@@ -55,7 +55,7 @@ def analyze(graph,start,targets,max_depth=8):
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument("--graph",required=True);p.add_argument("--start",required=True);p.add_argument("--target",action="append",required=True);p.add_argument("--max-depth",type=int,default=8);p.add_argument("--out");a=p.parse_args()
  try:
-  s=json.dumps(analyze(load(a.graph),a.start,a.target,a.max_depth),indent=2,sort_keys=True)+"\\n"
+  s=json.dumps(analyze(load(a.graph),a.start,a.target,a.max_depth),indent=2,sort_keys=True)+"\n"
   if a.out:Path(a.out).write_text(s,encoding="utf-8")
   else:print(s,end="")
   return 0
