@@ -1,38 +1,33 @@
 # GhostPath
 
-AI-assisted attack-path intelligence for cloud, identity, CI/CD, and AI-agent environments.
+AI-assisted attack-path intelligence for cloud, identity, CI/CD, and AI-agent environments. The first implementation is a deterministic, offline graph analyzer; optional AI explanation is not part of the trusted computation path.
 
-GhostPath is an early-stage defensive security research project for authorized assessments. It models relationships between human and machine identities, cloud permissions, developer workflows, and resources to help security teams understand potential compromise paths.
+## Quick start
 
-## Core design principle
+Requires Python 3.11+.
 
-A deterministic analysis engine establishes facts, relationships, and candidate paths. Optional AI assistance may explain and prioritize evidence, but must never invent relationships or present a theoretical path as a verified compromise.
+```bash
+python -m pip install .
+ghostpath --graph graph.json --start user:alice --target resource:secret-store
+```
 
-## Initial scope
+Graph input:
 
-The first milestone focuses on local, evidence-backed identity and cloud attack-path analysis. CI/CD and AI-agent permission mapping are planned extensions.
+```json
+{"nodes":[{"id":"user:alice"},{"id":"role:reader"},{"id":"resource:secret-store"}],"edges":[{"from":"user:alice","to":"role:reader","permission":"assume_role","evidence_ref":"ev-1"},{"from":"role:reader","to":"resource:secret-store","permission":"read_secret","evidence_ref":"ev-2"}]}
+```
 
-## Safety
+Use repeated `--target` arguments for multiple targets and `--max-depth` to bound traversal. Graphs are limited by node, edge, input-byte and path-depth caps. Cycles are avoided within each candidate path.
 
-Use GhostPath only on systems you own or are explicitly authorized to assess. The initial design is passive-analysis-first. Any active validation must be explicitly configured, non-destructive, and subject to human approval.
+## Safety and limitations
 
-## Planned architecture
-
-- Identity and permission data models
-- Cloud resource and relationship mapping
-- Deterministic attack-graph construction
-- Bounded path analysis and prioritization
-- Evidence-backed reporting
-- Optional AI-assisted explanation and investigation
+The MVP analyzes only explicit relationships in local JSON. It makes no cloud API calls, network requests, credential operations, permission changes or active validation. A candidate path is a modeled relationship, not proof of compromise. Evidence references are caller-supplied identifiers, not authenticated evidence. AI assistance must never create graph edges or upgrade an unverified path to a confirmed compromise.
 
 ## Development
 
-The initial implementation is planned in Python with a CLI-first workflow. The deterministic core will not require an LLM or external AI service.
+```bash
+python -m pip install -e . pytest
+pytest -q
+```
 
-## Project status
-
-Early development. Interfaces and commands are not yet stable. No production-readiness or security-effectiveness claims are made.
-
-## License
-
-No license has been selected yet. Until one is added, all rights are reserved by the repository owner.
+CI covers Python 3.11–3.13. Not production-ready.
