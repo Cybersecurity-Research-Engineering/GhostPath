@@ -23,11 +23,16 @@ def test_rejects_duplicate_targets():
     with pytest.raises(ValueError):
         analyze({"nodes": [{"id": "a"}], "edges": []}, "a", ["a", "a"])
 
-def test_reports_bounded_search_truncation():
-    from ghostpath.cli import MAX_EXPANSIONS
-    nodes = [{"id": "root"}] + [{"id": f"n{i}"} for i in range(MAX_EXPANSIONS + 2)]
-    edges = [{"from": "root", "to": f"n{i}", "permission": "read"} for i in range(MAX_EXPANSIONS + 2)]
-    result = analyze({"nodes": nodes, "edges": edges}, "root", ["n0"], max_depth=2)
+def test_reports_bounded_search_truncation(monkeypatch):
+    monkeypatch.setattr("ghostpath.cli.MAX_EXPANSIONS", 1)
+    graph = {
+        "nodes": [{"id": "root"}, {"id": "a"}, {"id": "b"}],
+        "edges": [
+            {"from": "root", "to": "a", "permission": "read"},
+            {"from": "root", "to": "b", "permission": "read"},
+        ],
+    }
+    result = analyze(graph, "root", ["b"], max_depth=2)
     assert result["truncated"] is True
 
 def test_rejects_invalid_evidence_reference_type():
